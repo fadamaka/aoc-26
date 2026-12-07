@@ -30,33 +30,64 @@ for (k of Object.keys(mapObj)){
 let mapObjCopy = JSON.parse(JSON.stringify(mapObj));
 
 let arr=[];
-
-console.log(mapObjCopy[first])
-
-let iCurrent=first;
-
-for (let i=0; i<41; i++){
-    let iArr=[];
-    let jCurrent=iCurrent;
-    iArr.push(jCurrent);
-    const next=mapObjCopy[jCurrent].find(e=>mapObjCopy[e].length==3)
-    mapObjCopy[jCurrent]=mapObjCopy[jCurrent].filter(e=>e!=next);
-    jCurrent=next;
-    for (let j=0; j<40; j++){
-        iArr.push(jCurrent);
-        console.log(jCurrent);
-        console.log(mapObjCopy[jCurrent])
-        console.log("i",i,"j",j);
-        console.log(mapObjCopy[jCurrent].length)
-        const next=mapObjCopy[jCurrent].find(e=>mapObjCopy[e].length==(j==38?2:3))
-        for (const rmFrom of mapObjCopy[jCurrent]){
-            mapObjCopy[rmFrom]=mapObjCopy[rmFrom].filter(e=>e!=jCurrent);
-        }
-            jCurrent=next;
-    }
-    //mapObjCopy[jCurrent].forEach(e=>console.log(jCurrent,e,mapObjCopy[e].length));
-
-    arr.push(iArr);
-    iCurrent=mapObjCopy[iCurrent][0];
-    console.log(arr);
+for(let i=0; i<41; i++){
+    arr.push(Array(41).fill(0));
 }
+
+console.log(mapObjCopy[first]);
+let current=first;
+for(let i=0; i<40; i++){
+    arr[0][i]=current;
+    let next=mapObjCopy[current].find(e=>mapObjCopy[e].length==3);
+    if(!next){
+        next=mapObjCopy[current].find(e=>mapObj[e].length==2);
+    }
+    mapObjCopy[current]=mapObjCopy[current].filter(e=>e!=next);
+    current=next;
+}
+for(let i=0; i<40; i++){
+    arr[i][40]=current;
+    let next=mapObjCopy[current].find(e=>mapObjCopy[e].length==3);
+    if(!next){
+        console.log(i);
+        next=mapObjCopy[current].find(e=>mapObj[e].length==2);
+    }
+    mapObjCopy[current]=mapObjCopy[current].filter(e=>e!=next);
+    current=next;
+}
+for(let i=40; i>0; i--){
+    arr[40][i]=current;
+    let next=mapObjCopy[current].find(e=>mapObjCopy[e].length==3);
+    if(!next){
+        console.log(i);
+        next=mapObjCopy[current].find(e=>mapObj[e].length==2);
+    }
+    mapObjCopy[current]=mapObjCopy[current].filter(e=>e!=next);
+    current=next;
+}
+for(let i=40; i>0; i--){
+    arr[i][0]=current;
+    let next=mapObjCopy[current].find(e=>mapObjCopy[e].length==3);
+    if(!next){
+        console.log(i);
+        next=mapObjCopy[current].find(e=>mapObj[e].length==2);
+    }
+    mapObjCopy[current]=mapObjCopy[current].filter(e=>e!=next);
+    current=next;
+}
+
+for(let i=1; i<40; i++){
+    for(let j=1; j<40; j++){
+        const aSet=new Set(mapObj[arr[i-1][j]]);
+        const bSet=new Set(mapObj[arr[i][j-1]]);
+        arr[i][j]=[...aSet.intersection(bSet)].filter(e=>e!=arr[i-1][j-1])[0];
+    }
+}
+
+
+
+console.log(arr[20][20]);
+
+arr.forEach(e=>{
+console.log(e.join(","));
+});
